@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Safety Monitoring System</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(13, 27, 43, 0.45);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+
+</head>
+
+<body class="bg-[#0E1A2B] text-white min-h-screen">
+
+    <!-- ===== HEADER ===== -->
+
+    <header class="glass p-4 flex justify-between items-center shadow-lg">
+        <div>
+            <h1 class="text-xl font-bold">Smart Safety Monitoring System</h1>
+            <p class="text-xs text-gray-400">Enterprise Security Hub</p>
+        </div>
+
+        ```
+        <button class="bg-white/10 px-4 py-2 rounded hover:bg-white/20">
+            Logout
+        </button>
+        ```
+
+    </header>
+
+    <!-- ===== MAIN ===== -->
+
+    <main class="max-w-7xl mx-auto p-6 grid lg:grid-cols-12 gap-6">
+
+        <!-- ===== LEFT PANEL ===== -->
+
+        <aside class="lg:col-span-4 glass rounded-xl p-6 space-y-6 shadow-xl">
+
+            ```
+            <div>
+                <h2 class="text-2xl font-bold">Admin Dashboard</h2>
+                <p class="text-gray-400 text-sm">Configure monitoring parameters</p>
+            </div>
+
+            <!-- Crowd Limit -->
+            <div>
+                <label class="text-sm font-semibold text-gray-300">Crowd Limit (Max People)</label>
+                <input id="crowdLimit" type="number" value="6"
+                    class="w-full mt-2 bg-black/30 p-3 rounded border border-white/10 focus:outline-none">
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label class="text-sm font-semibold text-gray-300">Alert Notification Email</label>
+                <input id="alertEmail" type="email" placeholder="example@email.com"
+                    class="w-full mt-2 bg-black/30 p-3 rounded border border-white/10 focus:outline-none">
+            </div>
+
+            <!-- Buttons -->
+            <div class="space-y-3 pt-4">
+
+                <button onclick="startMonitoring()"
+                    class="w-full bg-green-600 hover:bg-green-700 py-3 rounded font-bold shadow">
+                    ▶ START MONITORING
+                </button>
+
+                <button onclick="stopMonitoring()"
+                    class="w-full bg-red-600 hover:bg-red-700 py-3 rounded font-bold shadow">
+                    ■ STOP MONITORING
+                </button>
+
+            </div>
+            ```
+
+        </aside>
+
+        <!-- ===== RIGHT PANEL ===== -->
+
+        <section class="lg:col-span-8 space-y-6">
+
+            ```
+            <!-- ===== LIVE CAMERA FEED ===== -->
+            <div class="glass rounded-xl overflow-hidden shadow-xl">
+
+                <div class="p-3 bg-black/40 text-sm font-semibold">
+                    🔴 LIVE FEED — Camera 01
+                </div>
+
+                <!-- Real camera stream appears here -->
+                <img id="videoFeed" src="{{ url_for('static', filename='nexus.png') }}"
+                    class="w-full h-[520px] object-contain bg-black">
+
+            </div>
+            ```
+
+        </section>
+    </main>
+
+    <!-- ===== JAVASCRIPT ===== -->
+
+    <script>
+
+        let monitoring = false;
+
+        // START MONITORING
+        function startMonitoring() {
+
+            const limit = document.getElementById("crowdLimit").value;
+            const email = document.getElementById("alertEmail").value;
+
+            if (!email) {
+                alert("Please enter alert email");
+                return;
+            }
+
+            fetch("/start", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    crowd_limit: limit,
+                    email: email
+                })
+            });
+
+            // Start video stream
+            document.getElementById("videoFeed").src = "/video";
+
+            monitoring = true;
+        }
+
+        // STOP MONITORING
+        function stopMonitoring() {
+
+            fetch("/stop", { method: "POST" });
+
+            // Stop stream
+            document.getElementById("videoFeed").src = "{{ url_for('static', filename='nexus.png') }}";
+
+            monitoring = false;
+        }
+
+    </script>
+
+</body>
+
+</html>
